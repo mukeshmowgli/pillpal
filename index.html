@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pill Pal - OCP Decision Aid</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-text: #334155; /* Dark Slate */
+            --brand-accent: #1abc9c; /* Teal */
+            --brand-accent-hover: #16a085;
+            --brand-bg: #f8fafc; /* Light Grey */
+        }
+        body {
+            font-family: 'Lato', sans-serif;
+            color: var(--brand-text);
+            background-color: var(--brand-bg);
+        }
+        .page, .patient-page {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .accordion-button.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Initial Interface Selection Screen -->
+    <div id="interface-selector" class="min-h-screen flex flex-col items-center justify-center p-4">
+        <div class="max-w-2xl w-full mx-auto py-12 px-4 sm:px-6 lg:px-8 text-center bg-white rounded-lg shadow-lg">
+            <svg class="h-16 w-16 text-[var(--brand-accent)] mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            <h1 class="text-4xl font-bold text-[var(--brand-text)] mt-4">Welcome to Pill Pal</h1>
+            <p class="mt-3 text-lg text-slate-600">Your guide to understanding oral contraceptive pills.</p>
+            <p class="mt-8 text-lg font-medium text-slate-700">Please select your view:</p>
+            <div class="mt-6 flex flex-col sm:flex-row justify-center gap-4">
+                <button id="select-clinician" class="w-full sm:w-auto px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] shadow-md transition-transform transform hover:scale-105">For Clinicians</button>
+                <button id="select-patient" class="w-full sm:w-auto px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-slate-600 hover:bg-slate-700 shadow-md transition-transform transform hover:scale-105">For Patients</button>
+            </div>
+        </div>
+        <footer class="w-full bg-transparent mt-8">
+            <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+                <p class="mb-2">This tool is for educational purposes only and is not a substitute for professional medical advice. Always consult with a qualified healthcare provider for any health concerns or before making any decisions related to your health or treatment.</p>
+                <p>Created by <a href="https://thesamagp.com/" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">TheSamaGP</a>. | <button id="references-trigger-main" class="text-[var(--brand-accent)] hover:underline">References</button></p>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- Clinician Interface -->
+    <div id="clinician-interface" class="hidden min-h-screen flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <div class="flex items-center">
+                        <svg class="h-10 w-10 text-[var(--brand-accent)]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        <h1 class="text-2xl font-bold text-[var(--brand-text)] ml-2">Pill Pal</h1>
+                        <p class="text-sm text-slate-500 ml-3 mt-1">OCP Decision Aid for Clinicians</p>
+                    </div>
+                     <button id="back-to-selector-clinician" class="text-sm text-[var(--brand-accent)] hover:underline">&larr; Back to main selection</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bg-white border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-start h-14 space-x-1 sm:space-x-4">
+                    <button data-page="about" class="nav-btn px-3 py-2 rounded-md text-sm font-bold border-b-4 border-[var(--brand-accent)] text-[var(--brand-text)]">About OCPs</button>
+                    <button data-page="directory" class="nav-btn px-3 py-2 rounded-md text-sm font-medium border-b-4 border-transparent text-slate-500 hover:text-[var(--brand-text)] hover:border-slate-300">The Pill Directory</button>
+                    <button data-page="scenario" class="nav-btn px-3 py-2 rounded-md text-sm font-medium border-b-4 border-transparent text-slate-500 hover:text-[var(--brand-text)] hover:border-slate-300">OCP by Scenario</button>
+                    <button data-page="search" class="nav-btn px-3 py-2 rounded-md text-sm font-medium border-b-4 border-transparent text-slate-500 hover:text-[var(--brand-text)] hover:border-slate-300">Pill Search</button>
+                    <button data-page="decision" class="nav-btn px-3 py-2 rounded-md text-sm font-medium border-b-4 border-transparent text-slate-500 hover:text-[var(--brand-text)] hover:border-slate-300">Decision Tool</button>
+                    <button data-page="ukmec" class="nav-btn px-3 py-2 rounded-md text-sm font-medium border-b-4 border-transparent text-slate-500 hover:text-[var(--brand-text)] hover:border-slate-300">UKMEC Guidelines</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-grow w-full">
+            <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+
+                <!-- Page: About OCPs -->
+                <div id="page-about" class="page bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-[var(--brand-text)] mb-6">About Oral Contraceptive Pills (OCPs)</h2>
+                    <div class="space-y-6">
+                        <!-- COCP Section -->
+                        <div class="border rounded-lg overflow-hidden">
+                            <button class="accordion-button w-full flex justify-between items-center p-4 bg-slate-50 hover:bg-slate-100">
+                                <h3 class="text-xl font-bold text-[var(--brand-text)]">Combined Oral Contraceptive Pill (COCP)</h3>
+                                <svg class="accordion-icon w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 space-y-4 text-slate-600 border-t">
+                                     <!-- Monophasic Vs Multiphasic -->
+                                     <div class="p-4 bg-slate-50 rounded-md">
+                                        <strong class="font-bold text-slate-700">Monophasic vs. Multiphasic Pills:</strong>
+                                        <p class="mt-1 text-sm">According to Australian guidelines (e.g., RACGP, NPS MedicineWise), a low-dose <strong class="font-medium">monophasic</strong> pill is the recommended first-line choice. Monophasic pills deliver a constant dose of estrogen and progestogen in each active pill, which simplifies use, especially for continuous regimens. <strong class="font-medium">Multiphasic</strong> pills have varying hormone doses and may be considered if a patient experiences persistent breakthrough bleeding on a monophasic pill, though evidence for their superiority is limited.
+                                            <button id="phasic-info-trigger" class="text-[var(--brand-accent)] hover:underline text-sm ml-1">(See Comparison)</button>
+                                        </p>
+                                    </div>
+                                     <!-- Key Considerations -->
+                                    <div>
+                                        <strong class="font-bold text-slate-700">Key Considerations for Prescribing:</strong>
+                                        <ul class="list-disc list-inside mt-2 space-y-1 pl-4 text-sm">
+                                            <li>COCPs containing <strong class="font-medium">levonorgestrel or norethisterone</strong> have the lowest risk of VTE and are recommended as first-line options.</li>
+                                            <li>Consider progestogens like <strong class="font-medium">drospirenone or dienogest</strong> for patients with androgen-related side effects (e.g., acne) or fluid retention, after counselling on the slightly higher VTE risk.</li>
+                                            <li><strong class="font-medium">Continuous or tailored use</strong> (omitting hormone-free intervals) can be offered to reduce withdrawal symptoms like headaches or heavy bleeding.</li>
+                                        </ul>
+                                    </div>
+                                    <!-- Benefits, Side Effects, Contraindications -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <strong class="font-bold text-slate-700">Non-Contraceptive Benefits:</strong>
+                                            <ul class="list-disc list-inside mt-2 space-y-1 pl-4">
+                                                <li>Regular, lighter, less painful periods</li>
+                                                <li>Improved acne and hirsutism</li>
+                                                <li>Manages PMS/PMDD symptoms</li>
+                                                <li>Reduced risk of ovarian, uterine, bowel cancer</li>
+                                                <li>Manages endometriosis and PCOS</li>
+                                            </ul>
+                                        </div>
+                                         <div>
+                                            <strong class="font-bold text-slate-700">Common Side Effects:</strong>
+                                            <ul class="list-disc list-inside mt-2 space-y-1 pl-4">
+                                                <li>Nausea, breast tenderness (improves)</li>
+                                                <li>Bloating, mood changes</li>
+                                                <li>Breakthrough bleeding/spotting</li>
+                                                <li><strong class="font-semibold">Serious Risk:</strong> Increased VTE risk</li>
+                                            </ul>
+                                            <div class="mt-4 relative"><button id="contraindications-trigger" class="inline-flex items-center text-sm font-medium text-[var(--brand-accent)] hover:underline">Key Contraindications (UKMEC 3 & 4)</button></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                         <!-- POP Section -->
+                        <div class="border rounded-lg overflow-hidden">
+                             <button class="accordion-button w-full flex justify-between items-center p-4 bg-slate-50 hover:bg-slate-100">
+                                <h3 class="text-xl font-bold text-[var(--brand-text)]">Progestogen-Only Pill (POP)</h3>
+                                <svg class="accordion-icon w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                             <div class="accordion-content">
+                                <div class="p-4 space-y-4 text-slate-600 border-t">
+                                    <p><strong class="font-bold text-slate-700">Mechanism:</strong> Traditional POPs (levonorgestrel, norethisterone) primarily work by thickening cervical mucus. The newer drospirenone POP (Slinda) <strong class="font-medium">reliably inhibits ovulation</strong> and has a longer 24-hour missed pill window.</p>
+                                    <div>
+                                        <strong class="font-bold text-slate-700">Key Counselling Points:</strong>
+                                        <ul class="list-disc list-inside mt-2 space-y-1 pl-4 text-sm">
+                                            <li>Suitable for women who cannot take estrogen.</li>
+                                            <li>Can be used while breastfeeding.</li>
+                                            <li><strong class="font-semibold">Critical:</strong> Must be taken at the same time each day (3-hour window for traditional POPs, 24-hour for Slinda).</li>
+                                            <li>Changes to bleeding patterns are very common and normal.</li>
+                                        </ul>
+                                        <div class="mt-4 relative"><button id="pop-contraindications-trigger" class="inline-flex items-center text-sm font-medium text-[var(--brand-accent)] hover:underline">Key Contraindications (UKMEC 3 & 4)</button></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                         <!-- How to Start the Pill Section -->
+                        <div class="border rounded-lg overflow-hidden">
+                             <button class="accordion-button w-full flex justify-between items-center p-4 bg-slate-50 hover:bg-slate-100">
+                                <h3 class="text-xl font-bold text-[var(--brand-text)]">How to Start the Pill</h3>
+                                <svg class="accordion-icon w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                             <div class="accordion-content">
+                                <div class="p-4 space-y-4 text-slate-600 border-t">
+                                     <p class="text-sm">The two main ways to start the contraceptive pill are the Quick Start method versus the First-Day Start method. The Quick Start method is now widely preferred in Australia for its practicality.</p>
+                                    
+                                     <table class="w-full text-xs text-left border-collapse mt-4">
+                                        <thead class="bg-slate-100">
+                                            <tr>
+                                                <th class="p-2 border font-bold">Feature</th>
+                                                <th class="p-2 border font-bold">Quick Start Method</th>
+                                                <th class="p-2 border font-bold">First-Day Start Method</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="border-b">
+                                                <td class="p-2 border font-semibold align-top">When to start?</td>
+                                                <td class="p-2 border align-top">The day the patient gets the prescription.</td>
+                                                <td class="p-2 border align-top">The first day of the next menstrual period.</td>
+                                            </tr>
+                                            <tr class="border-b">
+                                                <td class="p-2 border font-semibold align-top">Immediate Protection?</td>
+                                                <td class="p-2 border align-top">No.</td>
+                                                <td class="p-2 border align-top">Yes (if started within first 5 days).</td>
+                                            </tr>
+                                             <tr class="border-b">
+                                                <td class="p-2 border font-semibold align-top">Backup Method?</td>
+                                                <td class="p-2 border align-top">Yes, for the first 7 days.</td>
+                                                <td class="p-2 border align-top">No, if started on Day 1.</td>
+                                            </tr>
+                                            <tr class="border-b">
+                                                <td class="p-2 border font-semibold align-top">Main Advantage</td>
+                                                <td class="p-2 border align-top text-green-800 bg-green-50">Simple, improves adherence.</td>
+                                                <td class="p-2 border align-top">No need for backup contraception.</td>
+                                            </tr>
+                                             <tr class="border-b">
+                                                <td class="p-2 border font-semibold align-top">Main Disadvantage</td>
+                                                <td class="p-2 border align-top">Requires 7 days of backup contraception.</td>
+                                                <td class="p-2 border align-top text-red-800 bg-red-50">Can lead to forgetting to start ("pill escape").</td>
+                                            </tr>
+                                        </tbody>
+                                     </table>
+                                     <div class="mt-4 p-3 bg-slate-50 rounded-md">
+                                        <h4 class="font-bold text-slate-700">Sunday Start Method</h4>
+                                        <p class="text-sm mt-1">A variation where the first pill is taken on the first Sunday after a period begins. The main goal is to avoid weekend bleeding. Requires backup contraception for the first 7 days.</p>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Missed Pill Rules Section -->
+                        <div class="border rounded-lg overflow-hidden">
+                             <button class="accordion-button w-full flex justify-between items-center p-4 bg-slate-50 hover:bg-slate-100">
+                                <h3 class="text-xl font-bold text-[var(--brand-text)]">General Missed Pill Rules</h3>
+                                <svg class="accordion-icon w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                             <div class="accordion-content">
+                                <div class="p-4 space-y-4 text-slate-600 border-t">
+                                     <p class="text-xs text-slate-500">This is a general guide. Always refer to the specific product information for the pill being prescribed.</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div class="p-3 bg-slate-50 rounded-md">
+                                            <h4 class="font-bold text-slate-700">Combined Oral Contraceptive Pill (COCP)</h4>
+                                            <p class="text-sm mt-1">If >24 hours late: Take last missed pill ASAP. Continue pack as normal. EC not usually needed for one missed pill. If >1 missed, use backup contraception.</p>
+                                        </div>
+                                         <div class="p-3 bg-slate-50 rounded-md">
+                                            <h4 class="font-bold text-slate-700">Progestogen-Only Pill (POP)</h4>
+                                            <p class="text-sm mt-1"><strong class="font-medium">Traditional POPs:</strong> If >3 hours late, take ASAP, use backup contraception for 48 hours.</p>
+                                            <p class="text-sm mt-1"><strong class="font-medium">Slinda (Drospirenone POP):</strong> If >24 hours late, take ASAP, use backup contraception for 7 days.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden Modals/Tooltips -->
+                <div id="phasic-info-tooltip" class="hidden fixed z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] p-4 text-sm text-left text-slate-700 bg-white border border-slate-200 rounded-lg shadow-2xl">...</div>
+                <div id="contraindications-tooltip" class="hidden fixed z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] p-4 text-sm text-left text-slate-700 bg-white border border-slate-200 rounded-lg shadow-2xl">...</div>
+                <div id="pop-contraindications-tooltip" class="hidden fixed z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] p-4 text-sm text-left text-slate-700 bg-white border border-slate-200 rounded-lg shadow-2xl">...</div>
+                <div id="references-modal" class="hidden fixed z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] p-4 text-sm text-left text-slate-700 bg-white border border-slate-200 rounded-lg shadow-2xl">...</div>
+
+
+                <!-- Page: The Pill Directory -->
+                <div id="page-directory" class="page hidden bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-[var(--brand-text)] mb-4">The Pill Directory</h2>
+                    <div class="mb-6">
+                        <input type="text" id="directorySearch" placeholder="Filter by brand or generic name..." class="w-full p-2 border border-slate-300 rounded-md focus:ring-[var(--brand-accent)] focus:border-[var(--brand-accent)]">
+                    </div>
+
+                    <h3 class="text-xl font-bold text-[var(--brand-text)] mb-3">Combined Oral Contraceptive Pills (COCP)</h3>
+                    
+                    <!-- Filters -->
+                    <div class="mb-2 p-3 rounded-md bg-slate-50 border">
+                        <span class="text-sm font-bold text-slate-700 mr-3">Show only:</span>
+                        <div class="inline-flex flex-wrap gap-2 mt-2 sm:mt-0" id="filter-cocp-controls">
+                            <button data-filter="all" class="filter-btn bg-[var(--brand-accent)] text-white px-3 py-1 text-sm rounded-full shadow-sm">All COCPs</button>
+                            <button data-filter="bioidentical-estrogen" class="filter-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">Bioidentical Estrogen</button>
+                            <button data-filter="novel-estrogen" class="filter-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">Novel Estrogen (E4)</button>
+                            <button data-filter="androgen-friendly" class="filter-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">Androgen Friendly</button>
+                            <button data-filter="pmdd" class="filter-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">Good for PMDD/Mood</button>
+                             <button data-filter="heavy_bleeding" class="filter-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">Good for Heavy Bleeding</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Sorters -->
+                     <div class="mb-4 p-3 rounded-md bg-slate-50 border">
+                         <span class="text-sm font-bold text-slate-700 mr-3">Sort by:</span>
+                        <div class="inline-flex flex-wrap gap-2 mt-2 sm:mt-0" id="sort-cocp-controls">
+                            <button data-sort="default" class="sort-btn bg-slate-600 text-white px-3 py-1 text-sm rounded-full shadow-sm">Default</button>
+                            <button data-sort="pbs" class="sort-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">PBS Subsidised</button>
+                            <button data-sort="vte" class="sort-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">Lowest VTE Risk</button>
+                            <button data-sort="estrogen" class="sort-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">Lowest Estrogen</button>
+                            <button data-sort="progestogen" class="sort-btn bg-slate-200 text-slate-700 px-3 py-1 text-sm rounded-full hover:bg-slate-300">Group by Progestogen</button>
+                        </div>
+                    </div>
+
+                     <div id="androgen-legend" class="hidden mb-4 text-xs text-slate-500 flex items-center">
+                        <svg class="w-4 h-4 inline-block mr-1 text-[var(--brand-accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        = Strong anti-androgenic effect
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-500">
+                            <thead class="text-xs text-slate-700 uppercase bg-slate-100">
+                                <tr>
+                                    <th scope="col" class="py-3 px-6">Brand Name</th>
+                                    <th scope="col" class="py-3 px-6">Generic Name</th>
+                                    <th scope="col" class="py-3 px-6">Progestogen</th>
+                                    <th scope="col" class="py-3 px-6">VTE Risk <br><span class="text-xs font-normal">(events/10k women/yr)</span></th>
+                                    <th scope="col" class="py-3 px-6">PBS Subsidised</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pillDirectoryTableCOCP"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-[var(--brand-text)] mt-8 mb-3">Progestogen-Only Pills (POP)</h3>
+                    <div class="overflow-x-auto">
+                         <table class="w-full text-sm text-left text-slate-500">
+                            <thead class="text-xs text-slate-700 uppercase bg-slate-100">
+                                <tr>
+                                    <th scope="col" class="py-3 px-6">Brand Name</th>
+                                    <th scope="col" class="py-3 px-6">Generic Name</th>
+                                    <th scope="col" class="py-3 px-6">VTE Risk</th>
+                                    <th scope="col" class="py-3 px-6">PBS Subsidised</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pillDirectoryTablePOP"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-[var(--brand-text)] mt-8 mb-3">Other Progestogen Formulations (Not for Contraception)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-500">
+                            <thead class="text-xs text-slate-700 uppercase bg-slate-100">
+                                <tr>
+                                    <th scope="col" class="py-3 px-6">Brand Name</th>
+                                    <th scope="col" class="py-3 px-6">Generic Name</th>
+                                    <th scope="col" class="py-3 px-6">Progestogen Type</th>
+                                    <th scope="col" class="py-3 px-6">Indication</th>
+                                    <th scope="col" class="py-3 px-6">PBS Subsidised</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pillDirectoryTableOther"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Page: OCP Recommendations -->
+                <div id="page-scenario" class="page hidden bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-[var(--brand-text)] mb-6">OCP Recommendations by Scenario</h2>
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/3">
+                            <label for="scenario-select" class="block mb-2 text-sm font-medium text-slate-900">Select a clinical scenario:</label>
+                            <select id="scenario-select" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-[var(--brand-accent)] focus:border-[var(--brand-accent)] block w-full p-2.5">
+                                <option selected>Choose a scenario</option>
+                                <option value="acne">Acne / Hirsutism</option>
+                                <option value="pmdd">PMDD / Mood</option>
+                                <option value="heavy_bleeding">Heavy Menstrual Bleeding</option>
+                                <option value="bioidentical">Bioidentical/Novel Estrogen</option>
+                                <option value="postpartum">Postpartum</option>
+                                <option value="post_abortion">Post-abortion</option>
+                                <option value="adolescents">Young People (&lt;20 years)</option>
+                                <option value="over40">Women Over 40</option>
+                                <option value="obesity">People with Obesity</option>
+                                <option value="migraine">People with Migraine</option>
+                            </select>
+                        </div>
+                        <div class="md:w-2/3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                            <div id="scenario-result">
+                                <p class="text-slate-500">Your recommendation will appear here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Pill Search -->
+                <div id="page-search" class="page hidden bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                     <h2 class="text-2xl font-bold text-[var(--brand-text)] mb-6">Intelligent Pill Search</h2>
+                    <div class="mb-4">
+                        <input type="text" id="pillSearchInput" placeholder="e.g., 'Micogynon' or 'Yas'" class="w-full p-2 border border-slate-300 rounded-md focus:ring-[var(--brand-accent)] focus:border-[var(--brand-accent)]">
+                    </div>
+                    <div id="pillSearchResults" class="space-y-4">
+                        <p class="text-slate-500">Search results will appear here.</p>
+                    </div>
+                </div>
+
+                <!-- Page: Decision Tool -->
+                <div id="page-decision" class="page hidden bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-[var(--brand-text)] mb-6">Decision Tool</h2>
+                    <div id="decision-tool-container">
+                        <div id="decision-tool-questions">
+                            <!-- Questions will be dynamically inserted here -->
+                        </div>
+                        <div id="decision-tool-results" class="hidden">
+                             <!-- Results will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Page: UKMEC Guidelines -->
+                <div id="page-ukmec" class="page hidden bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-[var(--brand-text)] mb-6">UKMEC Guidelines for Contraceptive Use</h2>
+                    <div class="space-y-4 text-slate-600">
+                        <p>The UK Medical Eligibility Criteria for Contraceptive Use (UKMEC) provides evidence-based recommendations on the safety of different contraceptive methods for use in the presence of specific medical conditions or personal characteristics.</p>
+                        <p>It is a critical tool to ensure patient safety before prescribing any contraceptive.</p>
+                        <p class="font-semibold text-slate-700">Always consult the latest UKMEC guidelines before making a prescribing decision.</p>
+                        <a href="https://www.fsrh.org/standards-and-guidance/uk-medical-eligibility-criteria-for-contraceptive-use-ukmec/" target="_blank" rel="noopener noreferrer" class="inline-block mt-4 bg-[var(--brand-accent)] text-white font-semibold px-6 py-2 rounded-md hover:bg-[var(--brand-accent-hover)] transition-colors">
+                            Access FSRH UKMEC Website
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+        <footer class="bg-white border-t border-slate-200">
+            <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+                <p class="mb-2">This tool is for educational purposes only and is not a substitute for professional medical advice. Always consult with a qualified healthcare provider for any health concerns or before making any decisions related to your health or treatment.</p>
+                <p>Created by <a href="https://thesamagp.com/" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">TheSamaGP</a>. | <button id="references-trigger-clinician" class="text-[var(--brand-accent)] hover:underline">References</button></p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Patient Interface -->
+    <div id="patient-interface" class="hidden min-h-screen flex-col">
+         <header class="bg-white shadow-md">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <div class="flex items-center">
+                        <svg class="h-10 w-10 text-slate-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        <h1 class="text-2xl font-bold text-[var(--brand-text)] ml-2">Pill Pal</h1>
+                         <p class="text-sm text-slate-500 ml-3 mt-1">Your Guide to the Contraceptive Pill</p>
+                    </div>
+                    <button id="back-to-selector-patient" class="text-sm text-[var(--brand-accent)] hover:underline">&larr; Back to main selection</button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="bg-slate-600 shadow-sm">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-start h-14 space-x-4">
+                    <button data-patient-page="patient-about" class="patient-nav-btn px-3 py-2 rounded-md text-sm font-medium bg-slate-700 text-white">About the Pill</button>
+                    <button data-patient-page="patient-how-to" class="patient-nav-btn px-3 py-2 rounded-md text-sm font-medium text-slate-100 hover:bg-slate-700 hover:text-white">How to Use It</button>
+                    <button data-patient-page="patient-pros-cons" class="patient-nav-btn px-3 py-2 rounded-md text-sm font-medium text-slate-100 hover:bg-slate-700 hover:text-white">Benefits & Side Effects</button>
+                    <button data-patient-page="patient-handouts" class="patient-nav-btn px-3 py-2 rounded-md text-sm font-medium text-slate-100 hover:bg-slate-700 hover:text-white">Handouts</button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-grow">
+            <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                <!-- Page: About the Pill -->
+                <div id="page-patient-about" class="patient-page bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">About the Contraceptive Pill</h2>
+                    <div class="space-y-6 text-gray-700 leading-relaxed">
+                        <p>The contraceptive pill, often just called 'the pill', is a small tablet you take once a day to prevent pregnancy. It's a very popular and effective method of contraception used by millions of people worldwide.</p>
+                        
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">How does it work?</h3>
+                            <p>There are two main types of contraceptive pill:</p>
+                            <ul class="list-disc list-inside mt-2 space-y-2 pl-4">
+                                <li><strong class="font-medium text-gray-800">The Combined Pill:</strong> This pill contains two hormones, estrogen and progestogen. These hormones work together to stop your ovaries from releasing an egg each month (ovulation).</li>
+                                <li><strong class="font-medium text-gray-800">The Mini Pill (or Progestogen-Only Pill):</strong> This pill contains only one hormone, progestogen. It mainly works by making the mucus in your cervix thicker, which stops sperm from reaching an egg. Some types can also stop ovulation.</li>
+                            </ul>
+                        </div>
+
+                         <div>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">How effective is it?</h3>
+                             <p>Both types of pill are very effective at preventing pregnancy. If used perfectly, they are <strong class="text-gray-800">more than 99% effective</strong>. This means taking it at the same time every day and not missing any pills.</p>
+                             <p class="mt-2">With typical use (which includes occasional missed pills), they are about <strong class="text-gray-800">93% effective</strong>. This is why it's so important to be consistent!</p>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">Who is the mini-pill (POP) good for?</h3>
+                            <p>The mini-pill is a great option for people who can't take or are sensitive to estrogen. This includes those who:</p>
+                            <ul class="list-disc list-inside mt-2 space-y-1 pl-4">
+                                <li>Are breastfeeding.</li>
+                                <li>Are over 35 and smoke.</li>
+                                <li>Have high blood pressure or a history of blood clots.</li>
+                                <li>Experience certain types of migraine headaches.</li>
+                            </ul>
+                        </div>
+
+                         <div>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">Getting the pill</h3>
+                             <p>To get the contraceptive pill in Australia, you will need a prescription from a doctor. Your doctor will ask you some questions about your health and medical history to make sure the pill is a safe option for you.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: How to Use It -->
+                <div id="page-patient-how-to" class="patient-page hidden bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">How to Use the Pill</h2>
+                     <div class="space-y-6 text-gray-700 leading-relaxed">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">Taking your pill correctly</h3>
+                             <p>The most important part of using the pill is to take it <strong class="text-gray-800">every single day at around the same time</strong>. Setting a daily alarm on your phone can be a great reminder.</p>
+                             <p class="mt-2">Most pill packs have 28 pills. With the combined pill, these are usually 21-24 'active' pills with hormones, and 4-7 'inactive' sugar pills. You will usually get your period (a 'withdrawal bleed') during the week you take the sugar pills.</p>
+                        </div>
+                        
+                         <div>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">What if I miss a pill?</h3>
+                             <p>Forgetting a pill can happen! What you should do depends on the type of pill you're taking.</p>
+                             <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 bg-yellow-50 border-l-4 border-yellow-400">
+                                     <p class="font-semibold text-yellow-800">If you miss a Combined Pill:</p>
+                                     <ul class="list-disc list-inside mt-2 space-y-1 text-yellow-700">
+                                         <li>Take the missed pill as soon as you remember (even if it means taking two in one day).</li>
+                                         <li>Continue the rest of the pack as usual.</li>
+                                         <li>If you have missed only one pill, you are still protected from pregnancy.</li>
+                                         <li>If you miss two or more pills, use condoms for the next 7 days.</li>
+                                     </ul>
+                                </div>
+                                <div class="p-4 bg-orange-50 border-l-4 border-orange-400">
+                                     <p class="font-semibold text-orange-800">If you miss a Mini-Pill (POP):</p>
+                                     <ul class="list-disc list-inside mt-2 space-y-1 text-orange-700">
+                                         <li><strong class="font-medium">Timing is critical.</strong> Take it as soon as you remember.</li>
+                                         <li>If it's more than <strong class="font-medium">3 hours late</strong> (for most POPs) or <strong class="font-medium">12 hours late</strong> (for the newer drospirenone POP), you are not protected.</li>
+                                         <li>Use condoms for the next <strong class="font-medium">2 days</strong> (for traditional POPs) or <strong class="font-medium">7 days</strong> (for the newer POP).</li>
+                                     </ul>
+                                </div>
+                             </div>
+                             <p class="text-xs mt-3 text-gray-500">This is a general guide. Always check the information leaflet that comes with your specific pill pack. If you are unsure or think you may need emergency contraception, speak to your doctor or pharmacist as soon as possible.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Page: Benefits & Side Effects -->
+                <div id="page-patient-pros-cons" class="patient-page hidden bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                     <h2 class="text-2xl font-bold text-gray-800 mb-4">Benefits & Side Effects</h2>
+                    <div class="space-y-8 text-gray-700">
+                        <!-- Combined Pill Section -->
+                        <div>
+                             <h3 class="text-xl font-semibold text-gray-700 mb-3 border-b pb-2">The Combined Pill</h3>
+                             <div class="grid md:grid-cols-2 gap-8">
+                                <div>
+                                    <h4 class="font-semibold text-green-700 mb-2">Benefits</h4>
+                                    <ul class="space-y-2">
+                                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">&#10003;</span><span>Makes periods lighter, more regular, and less painful.</span></li>
+                                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">&#10003;</span><span>Can help clear up acne.</span></li>
+                                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">&#10003;</span><span>May reduce symptoms of PMS.</span></li>
+                                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">&#10003;</span><span>Lowers your risk of some types of cancer.</span></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                   <h4 class="font-semibold text-red-700 mb-2">Possible Side Effects</h4>
+                                     <ul class="space-y-2">
+                                        <li class="flex items-start"><span class="text-red-500 mr-2 mt-1">&#8226;</span><span>Spotting or bleeding between periods.</span></li>
+                                        <li class="flex items-start"><span class="text-red-500 mr-2 mt-1">&#8226;</span><span>Sore breasts or mild nausea.</span></li>
+                                        <li class="flex items-start"><span class="text-red-500 mr-2 mt-1">&#8226;</span><span>Changes in mood or headaches.</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mini-Pill Section -->
+                         <div>
+                             <h3 class="text-xl font-semibold text-gray-700 mb-3 border-b pb-2">The Mini-Pill (POP)</h3>
+                             <div class="grid md:grid-cols-2 gap-8">
+                                <div>
+                                    <h4 class="font-semibold text-green-700 mb-2">Benefits</h4>
+                                    <ul class="space-y-2">
+                                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">&#10003;</span><span>Safe to use if you can't have estrogen.</span></li>
+                                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">&#10003;</span><span>Can be used while breastfeeding.</span></li>
+                                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">&#10003;</span><span>May have fewer side effects for some people.</span></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                   <h4 class="font-semibold text-red-700 mb-2">Possible Side Effects</h4>
+                                     <ul class="space-y-2">
+                                        <li class="flex items-start"><span class="text-red-500 mr-2 mt-1">&#8226;</span><span><strong class="font-medium">Irregular bleeding is the most common side effect.</strong> Your periods might become irregular, light, more frequent, or stop altogether.</span></li>
+                                        <li class="flex items-start"><span class="text-red-500 mr-2 mt-1">&#8226;</span><span>Acne can sometimes get worse.</span></li>
+                                        <li class="flex items-start"><span class="text-red-500 mr-2 mt-1">&#8226;</span><span>Breast tenderness or mood changes.</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm">
+                            <p><strong class="font-semibold text-red-800">Important Note:</strong> There is a very small risk of more serious side effects with the combined pill, like blood clots. The mini-pill does not have this risk. Your doctor will discuss this with you to make sure you are not at high risk before prescribing any pill.</p>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Page: Patient Handouts -->
+                <div id="page-patient-handouts" class="patient-page hidden bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Patient Handouts & Resources</h2>
+                    <p class="text-gray-600 mb-6">Here are some excellent, easy-to-read resources from trusted Australian organisations that you can view online or print.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Card 1: Combined Pill (True) -->
+                        <div class="p-4 border rounded-lg bg-slate-50 flex flex-col">
+                            <h3 class="font-bold text-lg text-[var(--brand-text)]">The Combined Pill</h3>
+                            <p class="text-sm text-slate-500 mb-2">Source: True Relationships & Reproductive Health</p>
+                            <p class="text-sm text-slate-600 flex-grow">An interactive online tool that explains how the combined pill works, its pros and cons, and how to use it.</p>
+                            <a href="https://www.true.org.au/resources/contraceptive-choices/daily-combined-hormonal-contraceptive-pill" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block bg-slate-600 text-white text-center font-semibold px-4 py-2 rounded-md hover:bg-slate-700 transition-colors">
+                                View Online Tool &rarr;
+                            </a>
+                        </div>
+                        <!-- Card 2: POP (True) -->
+                        <div class="p-4 border rounded-lg bg-slate-50 flex flex-col">
+                            <h3 class="font-bold text-lg text-[var(--brand-text)]">The Mini-Pill (POP)</h3>
+                            <p class="text-sm text-slate-500 mb-2">Source: True Relationships & Reproductive Health</p>
+                            <p class="text-sm text-slate-600 flex-grow">An interactive online tool that explains how the progestogen-only pill works, its pros and cons, and how to use it.</p>
+                            <a href="https://www.true.org.au/resources/contraceptive-choices/daily-progestogen-contraceptive-pill" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block bg-slate-600 text-white text-center font-semibold px-4 py-2 rounded-md hover:bg-slate-700 transition-colors">
+                                View Online Tool &rarr;
+                            </a>
+                        </div>
+                        <!-- Card 3: Combined Pill (MSI) -->
+                        <div class="p-4 border rounded-lg bg-slate-50 flex flex-col">
+                            <h3 class="font-bold text-lg text-[var(--brand-text)]">The Contraceptive Pill</h3>
+                            <p class="text-sm text-slate-500 mb-2">Source: MSI Australia</p>
+                            <p class="text-sm text-slate-600 flex-grow">A comprehensive factsheet about the combined pill, available as a printable PDF. Great for taking with you.</p>
+                            <a href="https://www.msiaustralia.org.au/contraceptive-pill/" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block bg-slate-600 text-white text-center font-semibold px-4 py-2 rounded-md hover:bg-slate-700 transition-colors">
+                                View & Print PDF &rarr;
+                            </a>
+                        </div>
+                        <!-- Card 4: POP (MSI) -->
+                        <div class="p-4 border rounded-lg bg-slate-50 flex flex-col">
+                            <h3 class="font-bold text-lg text-[var(--brand-text)]">The Progestogen-Only Pill (POP)</h3>
+                            <p class="text-sm text-slate-500 mb-2">Source: MSI Australia</p>
+                            <p class="text-sm text-slate-600 flex-grow">A comprehensive factsheet about the mini-pill, available as a printable PDF. Great for taking with you.</p>
+                            <a href="https://www.msiaustralia.org.au/progestogen-only-pill-pop-or-mini-pill/" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block bg-slate-600 text-white text-center font-semibold px-4 py-2 rounded-md hover:bg-slate-700 transition-colors">
+                                View & Print PDF &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+         <footer class="bg-white border-t border-slate-200 mt-auto">
+            <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+                <p class="mb-2">This tool is for educational purposes only and is not a substitute for professional medical advice. Always consult with a qualified healthcare provider for any health concerns or before making any decisions related to your health or treatment.</p>
+                <p>Created by <a href="https://thesamagp.com/" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">TheSamaGP</a>. | <button id="references-trigger-patient" class="text-[var(--brand-accent)] hover:underline">References</button></p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = {
+                // --- STATE ---
+                pillData: [
+                    // --- Levonorgestrel ---
+                    { brand: 'Femme-Tab ED 20/100', generic: 'Ethinylestradiol 20mcg / Levonorgestrel 100mcg', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: true, androgenIndex: 2, tags: [], estrogenDose: 20, progestogen: 'Levonorgestrel', pillType: 'Monophasic', benefits: 'Standard contraception.', pbsStatus: 'Yes', androgenProfile: 'androgenic' },
+                    { brand: 'Loette', generic: 'Ethinylestradiol 20mcg / Levonorgestrel 100mcg', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: false, androgenIndex: 2, tags: [], estrogenDose: 20, progestogen: 'Levonorgestrel', pillType: 'Monophasic', benefits: 'Standard contraception.', pbsStatus: 'No', androgenProfile: 'androgenic' },
+                    { brand: 'Microgynon 20 ED', generic: 'Ethinylestradiol 20mcg / Levonorgestrel 100mcg', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: true, androgenIndex: 2, tags: [], estrogenDose: 20, progestogen: 'Levonorgestrel', pillType: 'Monophasic', benefits: 'Standard contraception.', pbsStatus: 'Yes', androgenProfile: 'androgenic' },
+                    { brand: 'Levlen ED', generic: 'Ethinylestradiol 30mcg / Levonorgestrel 150mcg', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: true, androgenIndex: 2, tags: [], estrogenDose: 30, progestogen: 'Levonorgestrel', pillType: 'Monophasic', benefits: 'Standard contraception.', pbsStatus: 'Yes', androgenProfile: 'androgenic' },
+                    { brand: 'Microgynon 50 ED', generic: 'Ethinylestradiol 50mcg / Levonorgestrel 125mcg', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: true, androgenIndex: 2, tags: [], estrogenDose: 50, progestogen: 'Levonorgestrel', pillType: 'Monophasic', benefits: 'Standard contraception.', pbsStatus: 'Yes', androgenProfile: 'androgenic' },
+                    { brand: 'Logynon ED', generic: 'Triphasic EE/LNG (6x 30/50, 5x 40/75, 10x 30/125 mcg)', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: true, androgenIndex: 2, tags: [], estrogenDose: 0, progestogen: 'Levonorgestrel', pillType: 'Triphasic', benefits: 'Standard contraception.', pbsStatus: 'Yes', androgenProfile: 'androgenic' },
+                    { brand: 'Trifeme 28', generic: 'Triphasic EE/LNG (6x 30/50, 5x 40/75, 10x 30/125 mcg)', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: true, androgenIndex: 2, tags: [], estrogenDose: 0, progestogen: 'Levonorgestrel', pillType: 'Triphasic', benefits: 'Standard contraception.', pbsStatus: 'Yes', androgenProfile: 'androgenic' },
+                    { brand: 'Triquilar ED', generic: 'Triphasic EE/LNG (6x 30/50, 5x 40/75, 10x 30/125 mcg)', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: true, androgenIndex: 2, tags: [], estrogenDose: 0, progestogen: 'Levonorgestrel', pillType: 'Triphasic', benefits: 'Standard contraception.', pbsStatus: 'Yes', androgenProfile: 'androgenic' },
+                    { brand: 'Brevinor 28 Day', generic: 'Ethinylestradiol 35mcg / Norethisterone 500mcg', type: 'COCP', vteRisk: '5-7 (Lower)', vteRiskValue: 6, pbs: true, androgenIndex: 2, tags: [], estrogenDose: 35, progestogen: 'Norethisterone', pillType: 'Monophasic', benefits: 'Standard contraception.', pbsStatus: 'Yes', androgenProfile: 'androgenic' },
+                    { brand: 'Diane-35 ED', generic: 'Ethinylestradiol 35mcg / Cyproterone acetate 2mg', type: 'COCP', vteRisk: '9-12 (Higher)', vteRiskValue: 10, pbs: true, androgenIndex: 0, tags: ['androgen-friendly'], estrogenDose: 35, progestogen: 'Cyproterone', pillType: 'Monophasic', benefits: 'Management of moderate to severe acne.', pbsStatus: 'PBS listed for moderate to severe acne.', androgenProfile: 'anti-androgenic' },
+                    { brand: 'Yaz', generic: 'Ethinylestradiol 20mcg / Drospirenone 3mg (24/4)', type: 'COCP', vteRisk: '8-11 (Higher)', vteRiskValue: 9, pbs: true, androgenIndex: 0, tags: ['androgen-friendly', 'pmdd'], estrogenDose: 20, progestogen: 'Drospirenone', pillType: 'Monophasic', benefits: 'Management of PMDD, fluid retention and acne.', pbsStatus: 'PBS listed for contraception.', androgenProfile: 'anti-androgenic' },
+                    { brand: 'Yasmin', generic: 'Ethinylestradiol 30mcg / Drospirenone 3mg', type: 'COCP', vteRisk: '8-11 (Higher)', vteRiskValue: 9, pbs: true, androgenIndex: 0, tags: ['androgen-friendly', 'pmdd'], estrogenDose: 30, progestogen: 'Drospirenone', pillType: 'Monophasic', benefits: 'Management of fluid retention and acne.', pbsStatus: 'PBS listed for contraception.', androgenProfile: 'anti-androgenic' },
+                    { brand: 'Valette', generic: 'Ethinylestradiol 30mcg / Dienogest 2mg', type: 'COCP', vteRisk: '8-11 (Higher)', vteRiskValue: 9, pbs: false, androgenIndex: 1, tags: ['androgen-friendly'], estrogenDose: 30, progestogen: 'Dienogest', pillType: 'Monophasic', benefits: 'Management of acne.', pbsStatus: 'No', androgenProfile: 'low-androgenic' },
+                    { brand: 'Qlaira', generic: 'Quadriphasic EV/DNG (Day 3-7: 2mg/2mg, 8-22: 2mg/3mg)', type: 'COCP', vteRisk: 'Similar to other COCPs', vteRiskValue: 8, pbs: false, androgenIndex: 1, tags: ['heavy_bleeding', 'bioidentical-estrogen', 'androgen-friendly'], estrogenDose: 0, progestogen: 'Dienogest', pillType: 'Multiphasic', benefits: 'Management of heavy menstrual bleeding.', pbsStatus: 'No', androgenProfile: 'low-androgenic' },
+                    { brand: 'Zoely', generic: 'Estradiol 1.5mg / Nomegestrol acetate 2.5mg', type: 'COCP', vteRisk: '6-8 (Lower to Moderate)', vteRiskValue: 7, pbs: false, androgenIndex: 1, tags: ['bioidentical-estrogen', 'androgen-friendly'], estrogenDose: 0, progestogen: 'Nomegestrol', pillType: 'Monophasic', benefits: 'Contains bioidentical estrogen.', pbsStatus: 'No', androgenProfile: 'low-androgenic' },
+                    { brand: 'Nextstellis', generic: 'Estetrol 14.2mg / Drospirenone 3mg', type: 'COCP', vteRisk: 'Potentially lower, similar to levonorgestrel (5-7)', vteRiskValue: 5, pbs: false, androgenIndex: 0, tags: ['novel-estrogen', 'androgen-friendly'], estrogenDose: 0, progestogen: 'Drospirenone', pillType: 'Monophasic', benefits: 'Contains the novel estrogen Estetrol (E4).', pbsStatus: 'No', androgenProfile: 'anti-androgenic' },
+                    { brand: 'Microlut', generic: 'Levonorgestrel 30mcg', type: 'POP', pillType: 'POP', pbs: true, benefits: 'Estrogen-free contraception.', pbsStatus: 'Yes' },
+                    { brand: 'Noriday', generic: 'Norethisterone 350mcg', type: 'POP', pillType: 'POP', pbs: true, benefits: 'Estrogen-free contraception.', pbsStatus: 'Yes' },
+                    { brand: 'Slinda', generic: 'Drospirenone 4mg', type: 'POP', pillType: 'POP', pbs: false, benefits: 'Estrogen-free contraception with a 24-hour missed pill window.', pbsStatus: 'No' },
+                    { brand: 'Prometrium', genericName: 'Micronized Progesterone', progestogenType: 'Bioidentical Progesterone', indication: 'Menopausal Hormone Therapy (MHT)', type: 'Other', pbs: true, benefits: 'MHT' },
+                    { brand: 'Visanne', genericName: 'Dienogest', progestogenType: 'Synthetic Progestin', indication: 'Management of Endometriosis', type: 'Other', pbs: true, benefits: 'Endometriosis' },
+                    { brand: 'Primolut N', genericName: 'Norethisterone', progestogenType: 'Synthetic Progestin', indication: 'Menstrual disorders, period delay', type: 'Other', pbs: true, benefits: 'Menstrual disorders' },
+                    { brand: 'Provera', genericName: 'Medroxyprogesterone', progestogenType: 'Synthetic Progestin', indication: 'Menstrual disorders', type: 'Other', pbs: true, benefits: 'Menstrual disorders' },
+                ],
+                currentSort: 'default',
+                currentFilter: 'all',
+                
+                init() {
+                    this.initElements();
+                    this.bindEvents();
+                    this.showPage('about');
+                    this.renderPillDirectory();
+                    this.showPatientPage('patient-about');
+                    this.showScenarioRecommendation('default');
+                },
+
+                initElements() {
+                    const selectors = {
+                        interfaceSelector: '#interface-selector', clinicianInterface: '#clinician-interface', patientInterface: '#patient-interface',
+                        selectClinicianBtn: '#select-clinician', selectPatientBtn: '#select-patient', backToSelectorClinicianBtn: '#back-to-selector-clinician',
+                        backToSelectorPatientBtn: '#back-to-selector-patient', navBtns: '.nav-btn', pages: '.page', cocpTableBody: '#pillDirectoryTableCOCP',
+                        popTableBody: '#pillDirectoryTablePOP', otherTableBody: '#pillDirectoryTableOther', pillSearchInput: '#pillSearchInput',
+                        pillSearchResults: '#pillSearchResults', scenarioSelect: '#scenario-select', directorySearch: '#directorySearch',
+                        sortControls: '#sort-cocp-controls', filterControls: '#filter-cocp-controls', accordions: '.accordion-button',
+                        patientNavBtns: '.patient-nav-btn', patientPages: '.patient-page',
+                        phasicModal: '#phasic-info-tooltip', contraModal: '#contraindications-tooltip', popContraModal: '#pop-contraindications-tooltip',
+                        referencesModal: '#references-modal',
+                        androgenLegend: '#androgen-legend',
+                    };
+                    for (const key in selectors) {
+                        this[key] = document.querySelectorAll(selectors[key]).length > 1 ? document.querySelectorAll(selectors[key]) : document.querySelector(selectors[key]);
+                    }
+                },
+                
+                bindEvents() {
+                    this.selectClinicianBtn.addEventListener('click', () => this.showInterface('clinician'));
+                    this.selectPatientBtn.addEventListener('click', () => this.showInterface('patient'));
+                    this.backToSelectorClinicianBtn.addEventListener('click', () => this.showInterface('selector'));
+                    this.backToSelectorPatientBtn.addEventListener('click', () => this.showInterface('selector'));
+                    
+                    this.navBtns.forEach(link => link.addEventListener('click', (e) => this.showPage(e.currentTarget.dataset.page)));
+                    this.patientNavBtns.forEach(link => link.addEventListener('click', (e) => this.showPatientPage(e.currentTarget.dataset.patientPage)));
+
+                    this.accordions.forEach(button => button.addEventListener('click', this.toggleAccordion));
+                    
+                    this.directorySearch.addEventListener('input', () => this.renderPillDirectory());
+                    this.pillSearchInput.addEventListener('input', (e) => this.performPillSearch(e.target.value));
+                    this.scenarioSelect.addEventListener('change', (e) => this.showScenarioRecommendation(e.target.value));
+                    
+                    this.sortControls.addEventListener('click', this.handleSort.bind(this));
+                    this.filterControls.addEventListener('click', this.handleFilter.bind(this));
+                    
+                    this.setupModals();
+                },
+                
+                showInterface(interfaceToShow) {
+                    this.interfaceSelector.classList.add('hidden');
+                    this.clinicianInterface.classList.add('hidden');
+                    this.patientInterface.classList.add('hidden');
+                    if (interfaceToShow === 'clinician') { this.clinicianInterface.classList.remove('hidden'); this.clinicianInterface.classList.add('flex'); }
+                    else if (interfaceToShow === 'patient') { this.patientInterface.classList.remove('hidden'); this.patientInterface.classList.add('flex'); }
+                    else { this.interfaceSelector.classList.remove('hidden');}
+                },
+                
+                showPage(pageId) {
+                    if (pageId === 'decision') {
+                        this.startDecisionTool();
+                    }
+                    this.pages.forEach(page => page.classList.toggle('hidden', page.id !== `page-${pageId}`));
+                    this.navBtns.forEach(link => {
+                        const isSelected = link.dataset.page === pageId;
+                        link.classList.toggle('border-[var(--brand-accent)]', isSelected);
+                        link.classList.toggle('text-[var(--brand-text)]', isSelected);
+                        link.classList.toggle('font-bold', isSelected);
+                        link.classList.toggle('border-transparent', !isSelected);
+                        link.classList.toggle('text-slate-500', !isSelected);
+                        link.classList.toggle('font-medium', !isSelected);
+                    });
+                },
+                
+                showPatientPage(pageId) {
+                    this.patientPages.forEach(page => page.classList.toggle('hidden', page.id !== `page-${pageId}`));
+                    this.patientNavBtns.forEach(link => {
+                        link.classList.toggle('bg-slate-700', link.dataset.patientPage === pageId);
+                        link.classList.toggle('text-white', link.dataset.patientPage === pageId);
+                        link.classList.toggle('text-slate-100', link.dataset.patientPage !== pageId);
+                    });
+                },
+
+                toggleAccordion(event) {
+                    const button = event.currentTarget;
+                    const content = button.nextElementSibling;
+                    button.classList.toggle('open');
+                    content.style.maxHeight = content.style.maxHeight ? null : content.scrollHeight + "px";
+                },
+
+                renderPillDirectory() {
+                    const searchTerm = this.directorySearch.value.toLowerCase();
+                    const popData = this.pillData.filter(p => p.type === 'POP' && (p.brand.toLowerCase().includes(searchTerm) || p.generic.toLowerCase().includes(searchTerm)));
+                    this.renderTable(this.popTableBody, popData, 'pop');
+                    const otherData = this.pillData.filter(p => p.type === 'Other' && (p.brand.toLowerCase().includes(searchTerm) || (p.genericName && p.genericName.toLowerCase().includes(searchTerm)) ));
+                    this.renderTable(this.otherTableBody, otherData, 'other');
+                    let processedData = this.pillData.filter(p => p.type === 'COCP');
+                    if (this.currentFilter !== 'all') { processedData = processedData.filter(p => p.tags.includes(this.currentFilter)); }
+                    if (searchTerm) { processedData = processedData.filter(p => p.brand.toLowerCase().includes(searchTerm) || p.generic.toLowerCase().includes(searchTerm));}
+                    if (this.currentSort === 'pbs') { processedData = processedData.filter(p => p.pbs); }
+                    else if (this.currentSort !== 'default') {
+                        processedData.sort((a, b) => {
+                            switch (this.currentSort) {
+                                case 'vte': return a.vteRiskValue - b.vteRiskValue;
+                                case 'estrogen': return a.estrogenDose - b.estrogenDose;
+                                case 'progestogen': return a.progestogen.localeCompare(b.progestogen);
+                                default: return 0;
+                            }
+                        });
+                    }
+                    this.renderTable(this.cocpTableBody, processedData, 'cocp');
+                },
+                
+                renderTable(tbody, data, type) {
+                    tbody.innerHTML = '';
+                    if (data.length === 0) {
+                        const colspan = (type === 'cocp' || type === 'other') ? 5 : 4;
+                        tbody.innerHTML = `<tr><td colspan="${colspan}" class="text-center py-4 px-6">No pills found.</td></tr>`;
+                        return;
+                    }
+                    data.forEach(pill => {
+                        const row = document.createElement('tr');
+                        row.className = 'bg-white border-b hover:bg-slate-50';
+                        let cells = '';
+                        if(type === 'other') {
+                             cells = `
+                                <td class="py-4 px-6 font-medium text-slate-900">${pill.brand}</td>
+                                <td class="py-4 px-6">${pill.genericName}</td>
+                                <td class="py-4 px-6">${pill.progestogenType}</td>
+                                <td class="py-4 px-6">${pill.indication}</td>
+                                <td class="py-4 px-6">${pill.pbs ? '<span class="font-semibold text-green-600">Yes</span>' : '<span class="font-semibold text-red-600">No</span>'}</td>
+                            `;
+                        } else {
+                            let brandCell = pill.brand;
+                            if(this.currentFilter === 'androgen-friendly' && pill.androgenProfile === 'anti-androgenic') {
+                                brandCell += ` <svg class="w-4 h-4 inline-block ml-1 text-[var(--brand-accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" title="Strong anti-androgenic effect"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                            }
+                            cells = `<td class="py-4 px-6 font-medium text-slate-900">${brandCell}</td><td class="py-4 px-6">${pill.generic}</td>`;
+                            if (type === 'cocp') cells += `<td class="py-4 px-6">${pill.progestogen}</td>`;
+                            cells += `<td class="py-4 px-6">${pill.vteRisk}</td><td class="py-4 px-6">${pill.pbs ? '<span class="font-semibold text-green-600">Yes</span>' : '<span class="font-semibold text-red-600">No</span>'}</td>`;
+                        }
+                        row.innerHTML = cells;
+                        tbody.appendChild(row);
+                    });
+                },
+                
+                handleSort(e) {
+                    if (e.target.tagName === 'BUTTON') {
+                        this.sortControls.querySelectorAll('.sort-btn').forEach(btn => {
+                            btn.classList.remove('bg-slate-600', 'text-white');
+                            btn.classList.add('bg-slate-200', 'text-slate-700');
+                        });
+                        e.target.classList.add('bg-slate-600', 'text-white');
+                        e.target.classList.remove('bg-slate-200', 'text-slate-700');
+                        this.currentSort = e.target.dataset.sort;
+                        this.renderPillDirectory();
+                    }
+                },
+                
+                handleFilter(e) {
+                     if (e.target.tagName === 'BUTTON') {
+                        this.filterControls.querySelectorAll('.filter-btn').forEach(btn => {
+                            btn.classList.remove('bg-[var(--brand-accent)]', 'text-white');
+                            btn.classList.add('bg-slate-200', 'text-slate-700');
+                        });
+                        e.target.classList.add('bg-[var(--brand-accent)]', 'text-white');
+                        e.target.classList.remove('bg-slate-200', 'text-slate-700');
+                        this.currentFilter = e.target.dataset.filter;
+                        this.androgenLegend.classList.toggle('hidden', this.currentFilter !== 'androgen-friendly');
+                        this.renderPillDirectory();
+                    }
+                },
+
+                levenshteinDistance(a, b) {
+                    if (a.length === 0) return b.length;
+                    if (b.length === 0) return a.length;
+                    const matrix = Array(a.length + 1).fill(null).map(() => Array(b.length + 1).fill(null));
+                    for (let i = 0; i <= a.length; i++) { matrix[i][0] = i; }
+                    for (let j = 0; j <= b.length; j++) { matrix[0][j] = j; }
+                    for (let i = 1; i <= a.length; i++) {
+                        for (let j = 1; j <= b.length; j++) {
+                            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                            matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+                        }
+                    }
+                    return matrix[a.length][b.length];
+                },
+                
+                performPillSearch(query) {
+                    const lowerQuery = query.toLowerCase().trim();
+                    if (lowerQuery.length < 3) {
+                        this.pillSearchResults.innerHTML = `<p class="text-slate-500">Enter at least 3 characters to search.</p>`; return;
+                    }
+                    let bestMatch = null; let minDistance = Infinity;
+                    this.pillData.forEach(pill => {
+                        const distance = this.levenshteinDistance(lowerQuery, pill.brand.toLowerCase());
+                        if (distance < minDistance) { minDistance = distance; bestMatch = pill; }
+                    });
+                    if (bestMatch && minDistance < 4) {
+                        this.displaySearchResults([bestMatch], true);
+                    } else {
+                        const exactMatches = this.pillData.filter(pill => pill.brand.toLowerCase().includes(lowerQuery) || (pill.generic && pill.generic.toLowerCase().includes(lowerQuery)) || (pill.genericName && pill.genericName.toLowerCase().includes(lowerQuery)));
+                        if (exactMatches.length > 0) { this.displaySearchResults(exactMatches, false); }
+                        else { this.pillSearchResults.innerHTML = `<p class="text-slate-500">No results found for "${query}".</p>`;}
+                    }
+                },
+
+                displaySearchResults(results, isFuzzy) {
+                    let html = isFuzzy ? `<p class="text-sm text-slate-600 mb-2">Did you mean <strong class="font-bold text-slate-800">${results[0].brand}</strong>? Showing results:</p>` : '';
+                    html += results.map(pill => {
+                        const genericInfo = pill.generic || pill.genericName;
+                        return `
+                        <div class="p-4 border rounded-lg bg-white shadow-sm">
+                            <h4 class="font-bold text-lg text-[var(--brand-text)]">${pill.brand}</h4>
+                            <p class="text-sm text-slate-600 mb-3">${genericInfo}</p>
+                            <ul class="space-y-2 text-sm">
+                                <li><strong class="font-semibold text-slate-700 w-32 inline-block">Pill Type:</strong> ${pill.pillType}</li>
+                                <li><strong class="font-semibold text-slate-700 w-32 inline-block">Special Benefits:</strong> ${pill.benefits}</li>
+                                <li><strong class="font-semibold text-slate-700 w-32 inline-block">PBS Status:</strong> ${pill.pbsStatus}</li>
+                                <li><strong class="font-semibold text-slate-700 w-32 inline-block">Product Info:</strong> <a href="https://www.nps.org.au/medicine-finder" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">Search for PI on NPS &rarr;</a></li>
+                            </ul>
+                        </div>
+                    `}).join('');
+                    this.pillSearchResults.innerHTML = html;
+                },
+
+                showScenarioRecommendation(scenario) {
+                    let html = '';
+                     switch (scenario) {
+                        case 'acne': html = `<h4 class="font-bold text-slate-800">Recommendation for Acne/Hirsutism</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Goal:</strong> Choose a COCP with low or anti-androgenic progestogen activity.</li><li><strong class="font-medium">Highly Effective Options:</strong> Pills containing cyproterone acetate (e.g., Diane-35 ED, Estelle-35 ED, Juliet-35 ED) or drospirenone (e.g., Yasmin, Yaz).</li><li><strong class="font-medium">Avoid:</strong> Levonorgestrel has higher androgenic activity and may be less suitable.</li></ul>`; break;
+                        case 'pmdd': html = `<h4 class="font-bold text-slate-800">Recommendation for PMDD/Mood</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Indicated Option:</strong> The Yaz formulation (24 active / 4 placebo days) is specifically indicated for PMDD.</li><li><strong class="font-medium">Mechanism:</strong> The drospirenone component has an anti-mineralocorticoid effect that may help with mood and fluid retention symptoms.</li></ul>`; break;
+                        case 'heavy_bleeding': html = `<h4 class="font-bold text-slate-800">Recommendation for Heavy Menstrual Bleeding</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">General:</strong> Any COCP can reduce menstrual bleeding. Continuous use of monophasic pills is also effective.</li><li><strong class="font-medium">Indicated Option:</strong> Qlaira, with estradiol valerate and dienogest in a dynamic dosing regimen, is specifically indicated for this purpose.</li></ul>`; break;
+                        case 'bioidentical': html = `<h4 class="font-bold text-slate-800">Recommendation for Bioidentical/Novel Estrogen</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Rationale:</strong> For patients preferring an estrogen other than ethinylestradiol.</li><li><strong class="font-medium">Bioidentical Options:</strong> Pills with estradiol (Zoely) or estradiol valerate (Qlaira) are structurally identical to human estrogen.</li><li><strong class="font-medium">Novel Option:</strong> Nextstellis contains Estetrol (E4), a native estrogen with a unique mechanism of action.</li></ul>`; break;
+                        case 'postpartum': html = `<h4 class="font-bold text-slate-800">Postpartum Contraception</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Breastfeeding:</strong> POP is the method of choice. COCPs are contraindicated for the first 6 weeks (UKMEC 4).</li><li><strong class="font-medium">Not Breastfeeding:</strong> COCPs are contraindicated for the first 3 weeks (UKMEC 4). From 3-6 weeks, use with caution (UKMEC 2-3).</li><li><strong class="font-medium">Safe to Start Immediately:</strong> POPs can be started at any time postpartum.</li></ul>`; break;
+                        case 'post_abortion': html = `<h4 class="font-bold text-slate-800">Post-Abortion Contraception</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Immediate Start:</strong> Both COCPs and POPs can be started immediately following a first or second trimester abortion (UKMEC 1).</li><li><strong class="font-medium">No Backup Needed:</strong> If started within 5 days of the procedure, no additional contraception is required.</li></ul>`; break;
+                        case 'adolescents': html = `<h4 class="font-bold text-slate-800">Young People (<20 years)</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">First-line:</strong> Low-dose COCPs (20-35mcg EE) are generally preferred.</li><li><strong class="font-medium">Acne Management:</strong> Androgen-friendly options (e.g., Yaz, Yasmin, Diane-35 ED) are highly effective.</li><li><strong class="font-medium">Counselling:</strong> Emphasise adherence. Discuss LARC options as an alternative.</li></ul>`; break;
+                        case 'over40': html = `<h4 class="font-bold text-slate-800">Women Over 40</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Screening:</strong> Must carefully screen for cardiovascular and VTE risk factors (smoking, BMI, BP).</li><li><strong class="font-medium">If No Risk Factors:</strong> Low-dose COCPs (≤30mcg EE) with low-risk progestogens (levonorgestrel) can be used until age 50.</li><li><strong class="font-medium">Safe Alternative:</strong> POPs are a very safe and suitable option.</li></ul>`; break;
+                        case 'obesity': html = `<h4 class="font-bold text-slate-800">People with Obesity</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">BMI > 35 kg/m²:</strong> COCPs are UKMEC 3 (risks typically outweigh benefits due to VTE risk). Prescribe with caution.</li><li><strong class="font-medium">Preferred COCP:</strong> If used, a low-dose pill (≤30mcg EE) with a low VTE risk progestogen is recommended.</li><li><strong class="font-medium">Safe Alternative:</strong> POPs are a safe option (UKMEC 1).</li></ul>`; break;
+                        case 'migraine': html = `<h4 class="font-bold text-slate-800">People with Migraine</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium text-red-600">Migraine with Aura:</strong> COCPs are absolutely contraindicated (UKMEC 4) due to increased stroke risk.</li><li><strong class="font-medium">Migraine without Aura (<35 yrs):</strong> COCPs can be considered (UKMEC 2).</li><li><strong class="font-medium">Migraine without Aura (≥35 yrs):</strong> COCPs are generally not recommended (UKMEC 3).</li><li><strong class="font-medium">Safe Alternative:</strong> POPs are a safe option for all people with migraine.</li></ul>`; break;
+                        default: html = `<p class="text-slate-500">Your recommendation will appear here.</p>`;
+                    }
+                    document.getElementById('scenario-result').innerHTML = html;
+                },
+                
+                setupModals() {
+                    const modalTriggers = { 
+                        'phasic-info-trigger': this.phasicModal, 
+                        'contraindications-trigger': this.contraModal, 
+                        'pop-contraindications-trigger': this.popContraModal
+                    };
+                    const referenceTriggers = document.querySelectorAll('#references-trigger-main, #references-trigger-clinician, #references-trigger-patient');
+
+                    this.phasicModal.innerHTML = `<h5 class="font-bold text-slate-800 mb-2">Comparison: Monophasic vs. Multiphasic COCPs</h5><table class="w-full text-xs text-left border-collapse"><thead class="bg-slate-50"><tr><th class="p-2 border">Characteristic</th><th class="p-2 border font-medium">Monophasic Pills</th><th class="p-2 border font-medium">Multiphasic Pills</th></tr></thead><tbody><tr class="border-b"><td class="p-2 border font-semibold">Hormone Profile</td><td class="p-2 border">Constant, fixed dose of estrogen & progestogen in all active pills.</td><td class="p-2 border">Hormone levels change 1-2 times during the cycle to mimic natural fluctuations.</td></tr><tr class="border-b"><td class="p-2 border font-semibold">Benefits</td><td class="p-2 border">Simple regimen, easy to manage missed pills, ideal for extended/continuous use. May help prevent menstrual headaches.</td><td class="p-2 border">Developed to reduce side effects like breakthrough bleeding by better matching the body's cycle.</td></tr><tr class="border-b"><td class="p-2 border font-semibold">RACGP/NPS Position</td><td class="p-2 border text-green-800 bg-green-50 font-semibold">Recommended first-line choice.</td><td class="p-2 border">No evidence of superiority over monophasic pills. May be considered for persistent breakthrough bleeding.</td></tr><tr class="border-b"><td class="p-2 border font-semibold">Common Examples</td><td class="p-2 border">Levlen ED, Yasmin, Microgynon 20 ED, Diane-35 ED</td><td class="p-2 border">Logynon ED, Triquilar ED, Qlaira</td></tr></tbody></table><p class="text-xs text-slate-500 mt-3">Based on RACGP and NPS MedicineWise guidelines.</p><button class="modal-close-btn absolute top-2 right-2 text-2xl text-slate-500 hover:text-slate-800">&times;</button>`;
+                    this.contraModal.innerHTML = `<h5 class="font-bold text-slate-800 mb-2">UKMEC 4: Unacceptable Risk (Do Not Use)</h5><ul class="list-disc list-inside space-y-1 mb-3 text-sm"><li>Current breast cancer</li><li>&lt;6 weeks postpartum (if breastfeeding)</li><li>&lt;3 weeks postpartum with VTE risk factors</li><li>Migraine with aura (within last 5 years)</li><li>History of IHD, stroke, TIA, or VTE</li><li>Age ≥35 & smokes ≥15 cigarettes/day or vapes any amount</li><li>Hypertension (≥160/100 mmHg)</li><li>Complicated valvular/congenital heart disease</li><li>Positive antiphospholipid antibodies / thrombogenic mutation</li><li>Major surgery with prolonged immobilisation</li><li>Severe liver disease (cirrhosis, tumour)</li></ul><h5 class="font-bold text-slate-800 mb-2">UKMEC 3: Risks Outweigh Benefits</h5><ul class="list-disc list-inside space-y-1 text-sm"><li>BMI > 35 kg/m²</li><li>Diabetes with vascular complications</li><li>Past history of migraine with aura (>5 years ago)</li><li>Multiple risk factors for cardiovascular disease</li><li>Gall bladder disease (current or medically treated)</li><li>1st-degree relative with VTE &lt;45 years</li><li>0-3 weeks postpartum (no VTE risk factors, not breastfeeding)</li><li>3-6 weeks postpartum (with VTE risk factors, not breastfeeding)</li></ul><p class="text-xs text-slate-500 mt-3">This is not an exhaustive list. Always consult the full UKMEC guidelines.</p><button class="modal-close-btn absolute top-2 right-2 text-2xl text-slate-500 hover:text-slate-800">&times;</button>`;
+                    this.popContraModal.innerHTML = `<h5 class="font-bold text-slate-800 mb-2">UKMEC 4: Unacceptable Risk (Do Not Use)</h5><ul class="list-disc list-inside space-y-1 mb-3 text-sm"><li>Current breast cancer</li></ul><h5 class="font-bold text-slate-800 mb-2">UKMEC 3: Risks Outweigh Benefits</h5><ul class="list-disc list-inside space-y-1 text-sm"><li>Unexplained vaginal bleeding (suspicious)</li><li>Past breast cancer</li><li>Severe (decompensated) cirrhosis</li><li>Hepatocellular adenoma or malignant liver tumour</li><li>IHD, stroke or TIA that develops during use</li></ul><p class="text-xs text-slate-500 mt-3">This is not an exhaustive list. Always consult the full UKMEC guidelines.</p><button class="modal-close-btn absolute top-2 right-2 text-2xl text-slate-500 hover:text-slate-800">&times;</button>`;
+                    this.referencesModal.innerHTML = `<h5 class="font-bold text-slate-800 mb-2">Key Resources</h5><p class="text-xs text-slate-500 mb-3">This tool was developed using information from the following trusted Australian clinical resources:</p><ul class="list-disc list-inside space-y-2 text-sm"><li><a href="https://www.msiaustralia.org.au/" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">MSI Australia</a></li><li><a href="https://australianprescriber.tg.org.au/" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">Australian Prescriber</a></li><li><a href="https://www.acp.edu.au/" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">The Australian College of Pharmacy</a></li><li><a href="https://ranzcog.edu.au/wp-content/uploads/Contraception-Clinical-Guideline.pdf" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">RANZCOG Contraception Guidelines</a></li><li><a href="https://app.tg.org.au/" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">Therapeutic Guidelines</a></li><li><a href="https://amhonline.amh.net.au/auth" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">Australian Medicines Handbook (AMH)</a></li><li><a href="https://www.nps.org.au/" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-accent)] hover:underline">NPS MedicineWise</a></li></ul><button class="modal-close-btn absolute top-2 right-2 text-2xl text-slate-500 hover:text-slate-800">&times;</button>`;
+                    
+                    const closeModal = (modal) => modal.classList.add('hidden');
+                    
+                    referenceTriggers.forEach(btn => {
+                        btn.addEventListener('click', (e) => { e.stopPropagation(); this.referencesModal.classList.remove('hidden'); });
+                    });
+
+                    for (const triggerId in modalTriggers) {
+                        const trigger = document.getElementById(triggerId);
+                        if (trigger) {
+                            const modal = modalTriggers[triggerId];
+                            trigger.addEventListener('click', (e) => { e.stopPropagation(); modal.classList.remove('hidden'); });
+                            modal.querySelector('.modal-close-btn').addEventListener('click', () => closeModal(modal));
+                        }
+                    }
+                    
+                    window.addEventListener('click', (e) => {
+                         const allModals = [this.phasicModal, this.contraModal, this.popContraModal, this.referencesModal];
+                         allModals.forEach(modal => {
+                            if (modal && !modal.classList.contains('hidden') && !modal.contains(e.target) && !e.target.closest('button[id*="trigger"]')) {
+                                closeModal(modal);
+                            }
+                         });
+                    });
+                },
+
+                // --- DECISION TOOL LOGIC ---
+                startDecisionTool() {
+                    this.decisionTool = {
+                        currentQuestionIndex: 0,
+                        answers: {},
+                        cocpsOk: true,
+                        popsOk: true
+                    };
+                    document.getElementById('decision-tool-results').classList.add('hidden');
+                    document.getElementById('decision-tool-questions').classList.remove('hidden');
+                    this.displayDecisionQuestion();
+                },
+
+                displayDecisionQuestion() {
+                    const questions = [
+                        { id: 'migraineAura', text: 'Does the patient have a current or past history of migraine with aura?', contra: 'cocp' },
+                        { id: 'vte', text: 'Does the patient have a current or past history of VTE, stroke, or ischaemic heart disease?', contra: 'cocp' },
+                        { id: 'smoker', text: 'Is the patient aged 35 or older and smokes ≥15 cigarettes/day (or vapes any amount)?', contra: 'cocp' },
+                        { id: 'hypertension', text: 'Does the patient have uncontrolled hypertension (≥160/100 mmHg)?', contra: 'cocp' },
+                        { id: 'breastCancer', text: 'Does the patient have current breast cancer?', contra: 'both' },
+                        { id: 'popContra', text: 'Does the patient have other contraindications to POPs (e.g., severe liver disease, unexplained vaginal bleeding)?', contra: 'pop'},
+                        { id: 'acne', text: 'Is the primary goal to manage acne or hirsutism?', preference: true},
+                        { id: 'pmdd', text: 'Is the primary goal to manage PMDD or mood symptoms?', preference: true },
+                        { id: 'heavyBleeding', text: 'Is the primary goal to manage heavy menstrual bleeding?', preference: true},
+                        { id: 'bioidentical', text: 'Does the patient have a preference for a bioidentical or novel estrogen?', preference: true}
+                    ];
+                    
+                    const question = questions[this.decisionTool.currentQuestionIndex];
+                    const questionContainer = document.getElementById('decision-tool-questions');
+                    
+                    if (!question) {
+                        this.generateDecisionResult();
+                        return;
+                    }
+                    
+                    if(question.preference && !this.decisionTool.cocpsOk) {
+                        this.generateDecisionResult();
+                        return;
+                    }
+
+                    questionContainer.innerHTML = `
+                        <div class="p-4 bg-slate-50 rounded-lg border text-center">
+                            <p class="font-bold text-lg text-slate-800">${question.text}</p>
+                            <div class="mt-4 flex justify-center gap-4">
+                                <button class="decision-btn bg-green-500 text-white px-6 py-2 rounded-md hover:bg-green-600" data-answer="no">No</button>
+                                <button class="decision-btn bg-red-500 text-white px-6 py-2 rounded-md hover:bg-red-600" data-answer="yes">Yes</button>
+                            </div>
+                        </div>
+                    `;
+
+                    questionContainer.querySelectorAll('.decision-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            this.handleDecisionAnswer(question, e.currentTarget.dataset.answer);
+                        });
+                    });
+                },
+
+                handleDecisionAnswer(question, answer) {
+                    this.decisionTool.answers[question.id] = answer;
+                    
+                    if (answer === 'yes') {
+                        if (question.contra === 'cocp') this.decisionTool.cocpsOk = false;
+                        if (question.contra === 'pop') this.decisionTool.popsOk = false;
+                        if (question.contra === 'both') {
+                            this.decisionTool.cocpsOk = false;
+                            this.decisionTool.popsOk = false;
+                        }
+                    }
+                    
+                    this.decisionTool.currentQuestionIndex++;
+                    
+                    if (!this.decisionTool.cocpsOk && !this.decisionTool.popsOk) {
+                        this.generateDecisionResult();
+                        return;
+                    }
+                     if (!this.decisionTool.cocpsOk && question.id === 'hypertension') {
+                        this.decisionTool.currentQuestionIndex = 4; // Skip to breast cancer question
+                    }
+
+
+                    this.displayDecisionQuestion();
+                },
+
+                generateDecisionResult() {
+                    const { cocpsOk, popsOk, answers } = this.decisionTool;
+                    let html = '';
+
+                    if (!cocpsOk && !popsOk) {
+                        html = `<h4 class="font-bold text-red-700">Recommendation: No Oral Contraception</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li>Based on the answers provided, both COCPs and POPs are contraindicated.</li><li>Please consider non-hormonal or alternative methods (e.g., LARC, barrier methods) and discuss with the patient.</li></ul>`;
+                    } else if (!cocpsOk && popsOk) {
+                        html = `<h4 class="font-bold text-slate-800">Recommendation: Progestogen-Only Pill (POP)</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li>COCPs are contraindicated based on the answers provided.</li><li>The Progestogen-Only Pill (POP) is a suitable alternative.</li><li><strong class="font-medium">Options include:</strong> Microlut, Noriday, or Slinda (offers a longer missed-pill window).</li><li>Counsel patient on the importance of timely administration.</li></ul>`;
+                    } else if (cocpsOk) {
+                        if (answers.acne === 'yes') {
+                             html = `<h4 class="font-bold text-slate-800">Recommendation for Acne/Hirsutism</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Goal:</strong> Choose a COCP with low or anti-androgenic progestogen activity.</li><li><strong class="font-medium">Highly Effective Options:</strong> Pills containing cyproterone acetate (e.g., Diane-35 ED) or drospirenone (e.g., Yasmin, Yaz).</li><li><strong class="font-medium">Avoid:</strong> Levonorgestrel has higher androgenic activity and may be less suitable.</li></ul>`;
+                        } else if (answers.pmdd === 'yes') {
+                            html = `<h4 class="font-bold text-slate-800">Recommendation for PMDD/Mood</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Indicated Option:</strong> The Yaz formulation (24 active / 4 placebo days) is specifically indicated for PMDD.</li><li><strong class="font-medium">Mechanism:</strong> The drospirenone component has an anti-mineralocorticoid effect that may help with mood and fluid retention symptoms.</li></ul>`;
+                        } else if (answers.heavyBleeding === 'yes') {
+                             html = `<h4 class="font-bold text-slate-800">Recommendation for Heavy Menstrual Bleeding</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">General:</strong> Any COCP can reduce menstrual bleeding. Continuous use of monophasic pills is also effective.</li><li><strong class="font-medium">Indicated Option:</strong> Qlaira, with estradiol valerate and dienogest in a dynamic dosing regimen, is specifically indicated for this purpose.</li></ul>`;
+                        } else if (answers.bioidentical === 'yes') {
+                            html = `<h4 class="font-bold text-slate-800">Recommendation for Bioidentical/Novel Estrogen</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li><strong class="font-medium">Rationale:</strong> For patients preferring an estrogen other than ethinylestradiol.</li><li><strong class="font-medium">Bioidentical Options:</strong> Pills with estradiol (Zoely) or estradiol valerate (Qlaira).</li><li><strong class="font-medium">Novel Option:</strong> Nextstellis contains Estetrol (E4).</li></ul>`;
+                        } else {
+                           html = `<h4 class="font-bold text-slate-800">Recommendation: First-Line COCP</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li>The patient appears suitable for a Combined Oral Contraceptive Pill with no specific preference indicated.</li><li><strong class="font-medium">First-Line Choice:</strong> A low-dose monophasic pill with a low VTE risk progestogen is recommended.</li><li><strong class="font-medium">Example:</strong> Levlen ED (or an equivalent generic) is a common, PBS-subsidised starting option.</li></ul>`;
+                        }
+                    } else {
+                         html = `<h4 class="font-bold text-red-700">Recommendation: No Oral Contraception</h4><ul class="list-disc mt-2 space-y-1 text-sm text-slate-700 pl-4"><li>An unexpected combination of answers indicates that oral contraception may not be suitable.</li><li>Please review UKMEC guidelines and consider alternative contraceptive methods.</li></ul>`;
+                    }
+                    
+                    const resultsContainer = document.getElementById('decision-tool-results');
+                    resultsContainer.innerHTML = html + `<br><button id="restart-decision-tool" class="text-sm text-[var(--brand-accent)] hover:underline mt-4">&larr; Start Over</button>`;
+                    resultsContainer.classList.remove('hidden');
+                    document.getElementById('decision-tool-questions').classList.add('hidden');
+                    
+                    document.getElementById('restart-decision-tool').addEventListener('click', () => this.startDecisionTool());
+                },
+            };
+            
+            app.init();
+        });
+    </script>
+</body>
+</html>
